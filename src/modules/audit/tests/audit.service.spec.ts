@@ -46,7 +46,6 @@ describe('AuditService', () => {
       action,
       actorId,
       actorName: 'John Doe',
-      actorEmail: 'john.doe@example.com',
       actorRole: 'admin',
       description,
       createdAt: expect.any(Date),

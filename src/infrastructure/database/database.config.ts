@@ -9,10 +9,11 @@ export const databaseProviders = [
     useFactory: (configService: ConfigService) => {
       const pool = new Pool({
         database: configService.get<string>('POSTGRES_DB'),
+        host: configService.get<string>('POSTGRES_HOST'),
         user: configService.get<string>('POSTGRES_USER'),
         password: configService.get<string>('POSTGRES_PASSWORD'),
         port: 5432,
-        ssl: true,
+        ssl: false,
         max: 20,
         idleTimeoutMillis: 5000,
         connectionTimeoutMillis: 5000,

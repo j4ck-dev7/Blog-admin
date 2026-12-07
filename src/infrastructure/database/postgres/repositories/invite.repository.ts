@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import cuid from 'cuid';
 import { Pool } from 'pg';
 import {
   Invite,
@@ -21,8 +22,15 @@ export class InviteRepository implements InviteRepositoryInterface {
 
     try {
       const query = await client.query(
-        'INSERT INTO "Invite" (email, sender_id, sender_email, sender_name, sent_at, status, created_at) VALUES ($1, $2, $3, $4, NOW(), $5, NOW()) RETURNING id, email, sender_id, sender_email, sender_name, sent_at, status, created_at',
-        [email, senderId, senderEmail, senderName, invite_status.pending],
+        'INSERT INTO "Invite" (id, email, "senderId", "senderEmail", "senderName", status) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, email, "senderId", "senderEmail", "senderName", "sentAt", status, "createdAt"',
+        [
+          cuid(),
+          email,
+          senderId,
+          senderEmail,
+          senderName,
+          invite_status.pending,
+        ],
       );
 
       this.logger.log('Invite created successfully');
@@ -30,12 +38,12 @@ export class InviteRepository implements InviteRepositoryInterface {
       return {
         id: row.id,
         email: row.email,
-        senderId: row.sender_id,
-        senderEmail: row.sender_email,
-        senderName: row.sender_name,
-        sentAt: row.sent_at,
+        senderId: row.senderId,
+        senderEmail: row.senderEmail,
+        senderName: row.senderName,
+        sentAt: row.sentAt,
         status: row.status,
-        createdAt: row.created_at,
+        createdAt: row.createdAt,
       };
     } catch (error) {
       this.logger.error('Error creating invite');
@@ -61,13 +69,13 @@ export class InviteRepository implements InviteRepositoryInterface {
       return {
         id: row.id,
         email: row.email,
-        senderId: row.sender_id,
-        senderEmail: row.sender_email,
-        senderName: row.sender_name,
-        sentAt: row.sent_at,
-        acceptedAt: row.accepted_at,
+        senderId: row.senderId,
+        senderEmail: row.senderEmail,
+        senderName: row.senderName,
+        sentAt: row.sentAt,
+        acceptedAt: row.acceptedAt,
         status: row.status,
-        createdAt: row.created_at,
+        createdAt: row.createdAt,
       };
     } catch (error) {
       this.logger.error(`Error fetching invite by id: ${id}`, error);
@@ -81,8 +89,8 @@ export class InviteRepository implements InviteRepositoryInterface {
     const client = await this.pool.connect();
     try {
       await client.query(
-        'UPDATE "Invite" SET accepted_at = NOW(), status = $2, updated_at = NOW() WHERE id = $1',
-        [id, 'ACCEPTED'],
+        'UPDATE "Invite" SET "acceptedAt" = NOW(), status = $2, "updatedAt" = NOW() WHERE id = $1',
+        [id, invite_status.active],
       );
     } catch (error) {
       this.logger.error(`Error accepting invite id: ${id}`, error);
@@ -96,18 +104,18 @@ export class InviteRepository implements InviteRepositoryInterface {
     const client = await this.pool.connect();
     try {
       const result = await client.query(
-        'SELECT * FROM "Invite" ORDER BY created_at DESC',
+        'SELECT * FROM "Invite" ORDER BY "createdAt" DESC',
       );
 
       return result.rows.map((row) => ({
         id: row.id,
         email: row.email,
-        senderId: row.sender_id,
-        senderEmail: row.sender_email,
-        senderName: row.sender_name,
-        sentAt: row.sent_at,
+        senderId: row.senderId,
+        senderEmail: row.senderEmail,
+        senderName: row.senderName,
+        sentAt: row.sentAt,
         status: row.status,
-        createdAt: row.created_at,
+        createdAt: row.createdAt,
       }));
     } catch (error) {
       this.logger.error('Error fetching invites');

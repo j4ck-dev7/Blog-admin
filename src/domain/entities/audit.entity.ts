@@ -11,7 +11,6 @@ export interface AuditRecordPayload {
   action: AuditActionType;
   actorId?: string | null;
   actorName?: string | null;
-  actorEmail?: string | null;
   actorRole?: string | null;
   description?: string | null;
   createdAt?: Date | null;
@@ -22,7 +21,6 @@ export interface AuditRecords {
   action: AuditActionType;
   actorId?: string | null;
   actorName?: string | null;
-  actorEmail?: string | null;
   actorRole?: string | null;
   description?: string | null;
   createdAt?: Date | null;

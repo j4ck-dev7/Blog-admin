@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import cuid from 'cuid';
 import { Pool } from 'pg';
 import {
   AuditRecordPayload,
@@ -16,12 +17,12 @@ export class AuditRepository implements AuditRepositoryInterface {
 
     try {
       await client.query(
-        'INSERT INTO "Audit" (action, actor_id, actor_name, actor_email, actor_role, description, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)',
+        'INSERT INTO "Audit" (id, action, "actorId", "actorName", "actorRole", description, "createdAt") VALUES ($1, $2, $3, $4, $5, $6, $7)',
         [
+          cuid(),
           payload.action,
           payload.actorId,
           payload.actorName,
-          payload.actorEmail,
           payload.actorRole,
           payload.description,
           payload.createdAt,
@@ -41,17 +42,16 @@ export class AuditRepository implements AuditRepositoryInterface {
 
     try {
       const query = await client.query(
-        'SELECT * FROM "Audit" ORDER BY created_at DESC',
+        'SELECT * FROM "Audit" ORDER BY "createdAt" DESC',
       );
       return query.rows.map((row) => ({
         id: row.id,
         action: row.action,
-        actorId: row.actor_id,
-        actorName: row.actor_name,
-        actorEmail: row.actor_email,
-        actorRole: row.actor_role,
+        actorId: row.actorId,
+        actorName: row.actorName,
+        actorRole: row.actorRole,
         description: row.description,
-        createdAt: row.created_at,
+        createdAt: row.createdAt,
       }));
     } catch (error) {
       this.logger.error('Error fetching audit records', error);

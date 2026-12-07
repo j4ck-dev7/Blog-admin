@@ -2,35 +2,95 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: senha_forte
+      POSTGRES_DB: blog
     ports:
       - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./init-scripts/postgres:/docker-entrypoint-initdb.d
+    networks:
+      - shared-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d blog"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
 
-  redis:
+  redis-cache:
     image: redis:7-alpine
+    restart: unless-stopped
+    networks:
+      - shared-net
+    container_name: redis-cache
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     ports:
       - "6380:6379"
+
+  mongo: 
+    image: mongo:7
     restart: unless-stopped
+    ports: 
+      - "27018:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: senha_forte
+      MONGO_INITDB_DATABASE: blog
+    volumes:
+      - mongo_data:/data/db
+      - ./init-scripts/mongo:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 })"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - shared-net
 
   app:
     build:
       context: .
     container_name: blog-admin
     ports:
-      - "5000:3000"
+      - "3000:3000"
     env_file: .env
     environment:
-      MONGO_CONNECT: ${MONGO_CONNECT}
-      POSTGRES_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      REDIS_URL: redis://redis:6379
+      MONGO_CONNECT: mongodb://blog_user:senha_forte@mongo:27017/blog?authSource=blog
+      POSTGRES_URL: postgresql://blog_user:blog_password@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis-cache:6379
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: senha_forte
+      POSTGRES_DB: blog
     depends_on:
-      - postgres
-      - redis
+      postgres:
+        condition: service_healthy
+      redis-cache:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
     restart: unless-stopped
+    networks:
+      - shared-net
 
 volumes:
   pgdata:
+    external: true
+    name: pgdata
+  mongo_data:
+    external: true
+    name: mongo_data
+  redis_data:
+    name: redis_data
+
+networks:
+  shared-net:
+    external: true
+    name: shared-net

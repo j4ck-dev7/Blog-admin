@@ -32,6 +32,7 @@
     "argon2": "^0.45.1",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
+    "cuid": "^3.0.0",
     "express-session": "^1.19.0",
     "isomorphic-dompurify": "^3.23.0",
     "jsonwebtoken": "^9.0.3",

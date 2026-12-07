@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import cuid from 'cuid';
 import { Pool } from 'pg';
 import { Admin, AdminWithRole } from '../../../../domain/entities/admin.entity';
 import { IAdminRepository } from './admin.repository.interface';
@@ -66,8 +67,8 @@ export class adminPostgresRepository implements IAdminRepository {
     const client = await this.pool.connect();
     try {
       const query = await client.query(
-        'INSERT INTO "User" (name, email, password, role, "isEmailVerified", status, "createdAt") VALUES ($1, $2, $3, $4, true, $5, NOW()) RETURNING id, name, email, role',
-        [data.name, data.email, data.password, data.role, 'active'],
+        'INSERT INTO "User" (id, name, email, password, role, "isEmailVerified", status, "createdAt") VALUES ($1, $2, $3, $4, $5, true, $6, NOW()) RETURNING id, name, email, role',
+        [cuid(), data.name, data.email, data.password, data.role, 'active'],
       );
 
       if (query.rows.length === 0) {

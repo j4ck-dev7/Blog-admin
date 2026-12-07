@@ -37,7 +37,6 @@ describe('AuditController (e2e)', () => {
         action: AuditActionType.ADMIN_LOGIN,
         actorId: 'admin-1',
         actorName: 'Admin',
-        actorEmail: 'admin@example.com',
         actorRole: 'admin',
         description: 'Admin logged in',
         createdAt: new Date('2026-09-03T12:00:00.000Z'),
